@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinel-client
+  template:
+    metadata:
+      labels:
+        app: sentinel-client
+    spec:
+      containers:
+      - name: sentinel-client
+        image: sentinel-client:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        env:
+        - name: CSP_SENTINEL_DASHBOARD_SERVER
+          value: "sentinel-dashboard:8080"
+        - name: PROJECT_NAME
+          value: "sentinel-demo-client"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-client
+spec:
+  selector:
+    app: sentinel-client
+  ports:
+  - protocol: TCP
+    port: 8080
+    targetPort: 8080
+  type: ClusterIP
